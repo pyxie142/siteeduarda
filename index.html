@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lojinha Simples - Motor de Benefícios Ativo</title>
+    <style>
+        :root {
+            --primary: #e63946;
+            --secondary: #1d3557;
+            --background: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --success: #2a9d8f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .badge-bf {
+            background: var(--primary);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 520px;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: var(--secondary);
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 5px;
+        }
+
+        .product-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 6px;
+        }
+
+        .price-tag {
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #888;
+            font-size: 0.9rem;
+            margin-right: 5px;
+            display: none;
+        }
+
+        .coupon-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+        }
+
+        .coupon-hint {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+
+        input { flex: 1; }
+
+        button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: #2a4875; }
+
+        .btn-checkout {
+            background: var(--success);
+            width: 100%;
+            margin-top: 15px;
+            padding: 15px;
+            color: white;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-checkout:hover { background: #21867a; }
+
+        .simulation-controls {
+            margin-bottom: 15px;
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .log-box {
+            background: #1e1e1e;
+            color: #39ff14;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 15px;
+            border-radius: 6px;
+            height: 220px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            line-height: 1.4;
+        }
+
+        .benefit-alert {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 12px;
+            margin-top: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .flow-container {
+            margin-top: 10px;
+        }
+
+        .flow-step {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin: 4px 2px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .flow-active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .btn-reset {
+            background: #718096;
+            flex: 1;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .btn-reset:hover { background: #4a5568; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Minha Lojinha Simples</h1>
+        <span class="badge-bf">🔴 BLACK FRIDAY - ALTO VOLUME (SIMULAÇÃO)</span>
+    </header>
+
+    <div class="container">
+        <!-- PAINEL ESQUERDO: INTERFACE DO CLIENTE -->
+        <div class="panel">
+            <div>
+                <h2>Carrinho de Compras</h2>
+                <div class="product-list">
+                    <div class="product-item">
+                        <div>
+                            <strong>Produto A</strong>
+                            <p style="font-size:0.8rem; color:#666;">Eletrônicos (Slide 4)</p>
+                        </div>
+                        <div class="price-tag">
+                            <span id="old-pA" class="old-price">R$ 100,00</span>
+                            <span id="price-pA">R$ 100,00</span>
+                        </div>
+                    </div>
+                    <div class="product-item">
+                        <div>
+                            <strong>Produto B</strong>
+                            <p style="font-size:0.8rem; color:#666;">Acessórios (Slide 4)</p>
+                        </div>
+                        <div class="price-tag">
+                            <span id="old-pB" class="old-price">R$ 50,00</span>
+                            <span id="price-pB">R$ 50,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="coupon-section">
+                    <label for="coupon-input" class="coupon-hint">Cupom ativo (Slide 6):</label>
+                    <div class="input-group">
+                        <input type="text" id="coupon-input" value="BLACKFRIDAY20" placeholder="Digite seu cupom">
+                        <button onclick="applyCoupon()">Aplicar Cupom</button>
+                    </div>
+                </div>
+
+                <div id="benefit-container" class="benefit-alert">
+                    <strong>🎁 Benefício Equivalente Ativado (Slide 5):</strong>
+                    <div id="benefit-text" style="margin-top: 5px; font-weight: bold; color: var(--secondary);">Nenhum</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <div style="font-size: 1.3rem; text-align: right; margin-bottom: 15px;">
+                    <strong>Total Real: <span id="total-price">R$ 150,00</span></strong>
+                </div>
+                <button class="btn-checkout" onclick="processPayment()">Finalizar Compra</button>
+            </div>
+        </div>
+
+        <!-- PAINEL DIREITO: MOTOR DE BENEFÍCIOS (BACKEND) -->
+        <div class="panel" style="border-top: 4px solid var(--primary);">
+            <div>
+                <h2>⚙️ Painel do Motor Inteligente</h2>
+                
+                <div class="simulation-controls">
+                    <label style="font-weight: bold; display: block; margin-bottom: 5px; font-size: 0.9rem;">Escolha a estratégia do Motor para testar:</label>
+                    <select id="sim-scenario" style="width: 100%;" onchange="resetShopState()">
+                        <option value="conv">Estratégia 1: Conversão direta de preço (Slide 4)</option>
+                        <option value="nego">Estratégia 2: Motor de Negociação Ativa (Slide 5)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <strong>Fluxo Visual da Solução (Slide 6):</strong>
+                    <div class="flow-container">
+                        <span id="step-1" class="flow-step">1. Cliente Aplica</span> → 
+                        <span id="step-2" class="flow-step">2. Sistema Valida</span> → 
+                        <span id="step-3" class="flow-step">3. Motor Decide</span> → 
+                        <span id="step-4" class="flow-step">4. Gateway Recebe</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <p style="margin-top: 15px; font-weight: bold; font-size: 0.9rem; color: #555;">Logs em tempo real:</p>
+                <div id="system-logs" class="log-box">
+                    [SISTEMA] Pronto para simulação. Digite ou use o cupom à esquerda e clique em 'Aplicar Cupom'.
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-reset" onclick="resetShopState()">Reiniciar Carrinho</button>
+                </div>
+            </div>
+            
+            <script>
+                let couponApplied = false;
+
+function log(message) {
+    const logBox = document.getElementById('system-logs');
+    logBox.innerHTML += `<br>[${new Date().toLocaleTimeString()}] ${message}`;
+    logBox.scrollTop = logBox.scrollHeight;
+}
+
+function resetSteps() {
+    document.querySelectorAll('.flow-step').forEach(el => el.classList.remove('flow-active'));
+}
+
+function resetShopState() {
+    couponApplied = false;
+    resetSteps();
+    
+    // Retorna elementos para o padrão inicial de fábrica
+    document.getElementById('old-pA').style.display = 'none';
+    document.getElementById('old-pB').style.display = 'none';
+    document.getElementById('price-pA').innerText = 'R$ 100,00';
+    document.getElementById('price-pB').innerText = 'R$ 50,00';
+    document.getElementById('total-price').innerText = 'R$ 150,00';
+    document.getElementById('benefit-container').style.display = 'none';
+    document.getElementById('benefit-text').innerText = 'Nenhum';
+    
+    const strategySelected = document.getElementById('sim-scenario').value;
+    const strategyName = strategySelected === 'conv' ? 'Estratégia 1 (Conversão)' : 'Estratégia 2 (Negociação)';
+    
+    document.getElementById('system-logs').innerHTML = `[SISTEMA] Status reiniciado. Pronto para simular a **${strategyName}**.`;
+}
+
+function applyCoupon() {
+    const couponText = document.getElementById('coupon-input').value.trim();
+    const scenario = document.getElementById('sim-scenario').value;
+    
+    if(!couponText) {
+        alert('Por favor, digite um código de cupom para validar.');
+        return;
+    }
+
+    resetSteps();
+    document.getElementById('step-1').classList.add('flow-active');
+    log(`Cupom "${couponText}" enviado para a fila de processamento.`);
+
+    // Passo 2: Validando o cupom (Simula delay do servidor)
+    setTimeout(() => {
+        document.getElementById('step-2').classList.add('flow-active');
+        log(`[VALIDADO] Cupom verificado. Analisando restrições do gateway...`);
+
+        // Passo 3: Motor Inteligente decide a rota baseado no cenário escolhido
+        setTimeout(() => {
+            document.getElementById('step-3').classList.add('flow-active');
+            
+            if (scenario === 'conv') {
+                log('Estratégia 1 ativada: Convertendo cupom em desconto direto no preço do produto.');
+                
+                // Atualiza os preços exatamente como no exemplo do Slide 4
+                document.getElementById('old-pA').style.display = 'inline';
+                document.getElementById('old-pB').style.display = 'inline';
+                document.getElementById('price-pA').innerText = 'R$ 80,00';
+                document.getElementById('price-pB').innerText = 'R$ 40,00';
+                document.getElementById('total-price').innerText = 'R$ 120,00';
+                document.getElementById('benefit-container').style.display = 'none';
+                
+                log('Preços recalculados com sucesso. Produto A: R$80 | Produto B: R$40. Total final: R$120.');
+            } else {
+                log('Restrição de ERP/Fiscal detectada. Estratégia 2 ativada: Motor de Negociação Automática.');
+                
+                // Lista de benefícios oficiais do Slide 5
+                const beneficios = [
+                    '🚚 Frete expresso gratuito',
+                    '🛡️ Garantia estendida de 1 ano adicional',
+                    '🎁 Brinde exclusivo da Black Friday',
+                    '💳 Parcelamento estendido sem juros',
+                    '⭐ Pontos em dobro no programa de fidelidade'
+                ];
+                
+                const selecionado = beneficios[Math.floor(Math.random() * beneficios.length)];
+                
+                // Reseta visualizações de alteração de preço, pois o valor do produto se mantém nominalmente intacto
+                document.getElementById('old-pA').style.display = 'none';
+                document.getElementById('old-pB').style.display = 'none';
+                document.getElementById('price-pA').innerText = 'R$ 100,00';
+                document.getElementById('price-pB').innerText = 'R$ 50,00';
+                document.getElementById('total-price').innerText = 'R$ 150,00';
+                
+                // Renderiza o item alternativo na tela do cliente
+                document.getElementById('benefit-text').innerText = selecionado;
+                document.getElementById('benefit-container').style.display = 'block';
+                
+                log(`Benefício equivalente injetado na sessão do usuário: ${selecionado}.`);
+            }
+            
+            couponApplied = true;
+            log('Aguardando a finalização da compra pelo cliente.');
+        }, 800);
+    }, 600);
+}
+
+function processPayment() {
+    resetSteps();
+    document.getElementById('step-4').classList.add('flow-active');
+    
+    const total = document.getElementById('total-price').innerText;
+    const currentCoupon = document.getElementById('coupon-input').value;
+    
+    log('Iniciando envio de payload financeiro ao Gateway...');
+    
+    // Regra central dos Slides 4 e 7: Ocultar o cupom do gateway para evitar que o pagamento quebre.
+    log(`[PROTEÇÃO] Ocultando parâmetro de cupom "${currentCoupon}" do gateway.`);
+    log(`[PAYLOAD ENVIADO] JSON -> { total_amount: "${total}", coupon_applied: null }`);
+    
+    setTimeout(() => {
+        log(`[SUCESSO] Gateway respondeu com status 200. Pagamento de ${total} aprovado.`);
+        alert(`Compra concluída com sucesso!\n\nValor enviado ao gateway: ${total}\nO sistema evitou a falha ocultando o cupom!`);
+        log('Venda salva! Operação Black Friday está totalmente estável e resiliente.');
+    }, 1000);
+}
+
+            </script>
+
+            
